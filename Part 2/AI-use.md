@@ -12,4 +12,5 @@ Solving these dependency conflicts took many iterations and wasted hours of deve
 
 ## Conclusion
 While the AI's ability to generate code and assist with logic was helpful, it is clearly not a reliable solution for bleeding-edge configuration management. Its limitations became apparent when dealing with rapidly evolving ecosystems, requiring manual intervention to fix what the AI could not.
-It is useful for writeups (like this one) 
+It is useful for writeups (like this one)
+ 
