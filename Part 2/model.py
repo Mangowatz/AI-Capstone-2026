@@ -3,15 +3,15 @@ import numpy as np
 import os
 import glob
 import time
-import google.generativeai as genai
+import google.genai as genai
 
 # Constants
 scale_price = 10000.0  # LOBSTER prices are multiplied by 10000
 
 # Configure Gemini API
-API_KEY = "REDACTED_GEMINI_API_KEY"  # Using provided key
-genai.configure(api_key=API_KEY)
-model = genai.GenerativeModel('gemini-2.5-flash') # Using a fast model for repetitive calls
+API_KEY = "REDACTED_GEMINI_API_KEY"
+client = genai.Client(api_key=API_KEY)
+MODEL_ID = 'gemini-2.5-flash'
 
 def load_data(data_dir):
     """
@@ -127,7 +127,7 @@ def get_gemini_action_twap(current_time, current_price, shares_held, shares_rema
     
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model=MODEL_ID, contents=prompt)
         text = response.text.strip()
         # Extract first integer found in the response
         import re
@@ -202,7 +202,7 @@ def get_gemini_action_vwap(current_time, current_price, shares_held, shares_rema
     """
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model=MODEL_ID, contents=prompt)
         text = response.text.strip()
         import re
         match = re.search(r'\b(\d+)\b', text)
