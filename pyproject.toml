@@ -8,7 +8,7 @@ dependencies = [
     # --- The "Golden Era" Stack (Late 2024/Early 2025) ---
     # Keep JAX in the 0.4.x series (Compatible with NumPy 1.x)
     "jax>=0.4.20,<0.4.24",
-    "jaxlib>=0.4.20,<0.4.24", 
+    "jaxlib>=0.4.20,<0.4.24",
     "flax>=0.7.0,<0.8.0",
     "optax>=0.1.7,<0.2.0",
     # Keep TensorFlow compatible
@@ -18,4 +18,7 @@ dependencies = [
     "scipy>=1.9.0,<1.12.0",
     # Force a Windows-compatible version of tensorflow-io-gcs-filesystem
     "tensorflow-io-gcs-filesystem>=0.31.0,<0.32.0",
+    "pandas>=2.3.3",
+    "google-generativeai>=0.8.6",
+    "google-genai",
 ]
