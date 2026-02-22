@@ -348,12 +348,10 @@ def main():
     STRATEGY   = 'vwap'   # 'twap' or 'vwap'
     # ───────────────────────────────────────────────────────────────
 
-    base_dir = r"Datasets"
-    sample_dir = os.path.join(base_dir, "LOBSTER_SampleFile_GOOG_2012-06-21_1")
-
-    if not os.path.exists(sample_dir):
-        base_dir   = r"C:\Users\Zacha\OneDrive - Yeshiva University\Semester 8\Capstone\Datasets"
-        sample_dir = os.path.join(base_dir, "LOBSTER_SampleFile_GOOG_2012-06-21_1")
+    sample_dir = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "Datasets", "LOBSTER_SampleFile_GOOG_2012-06-21_1"
+    )
 
     try:
         print("Reading market data...")
