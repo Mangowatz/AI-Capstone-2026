@@ -164,7 +164,13 @@ def run_agent_eval(state, X_flat, X_wind, y_true,
 
     print(f"    [{tag}] action_acc={act_acc:.3f}  exec_rate={exec_rate:.2%}  "
           f"slip={slip_bps:+.1f}bps  bench=${bench:.4f}")
-    return {"action_acc": act_acc, "slip_bps": slip_bps, "exec_rate": exec_rate}
+    return {
+        "action_acc": act_acc, "slip_bps": slip_bps, "exec_rate": exec_rate,
+        "dnn_buys":      (pred == 1).astype(np.int32),
+        "baseline_buys": (np.asarray(y_true) == 1).astype(np.int32),
+        "mid_prices": (ask_p[:n] + bid_p[:n]) / 2.0,
+        "times":      messages["Time"].values[:n].astype(float),
+    }
 
 
 # ── Train One Experiment ──────────────────────────────────────────────────────
@@ -249,6 +255,28 @@ def train_model(model_name, strategy,
                      agent_test_slippage_bps  = slip_test,
                      train_exec_rate          = tr_res["exec_rate"],
                      test_exec_rate           = te_res["exec_rate"])
+
+    # ── Plots ─────────────────────────────────────────────────────────────────
+    tracker.plot_learning_curves()  # saves learning_curve_<run_id>.png
+
+    # Buy timing — train episode
+    tracker.plot_buy_timing(
+        run_id, strategy,
+        mid_prices    = tr_res["mid_prices"],
+        times         = tr_res["times"],
+        baseline_buys = tr_res["baseline_buys"],
+        dnn_buys      = tr_res["dnn_buys"],
+        split="train")
+
+    # Buy timing — test window
+    tracker.plot_buy_timing(
+        run_id, strategy,
+        mid_prices    = te_res["mid_prices"],
+        times         = te_res["times"],
+        baseline_buys = te_res["baseline_buys"],
+        dnn_buys      = te_res["dnn_buys"],
+        split="test")
+
     return state
 
 
@@ -327,8 +355,7 @@ def main():
     print("  Saving results...")
     tracker.save_csv()
     tracker.save_json()
-    tracker.plot_learning_curves()
-    tracker.plot_comparison()
+    tracker.plot_final_accuracy()   # bar chart across all 6 runs
     print("Done! Results in:", EXP_DIR)
 
 
