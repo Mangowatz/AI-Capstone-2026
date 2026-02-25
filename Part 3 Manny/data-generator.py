@@ -245,7 +245,7 @@ def main():
     # -----------------------------
     cfg = RunConfig(
         lobster_day_dir=r"../Datasets/LOBSTER_SampleFile_GOOG_2012-06-21_1",
-        baseline_agent_py=r"/mnt/c/Users/manny/OneDrive - Yeshiva University/CS/capstone/AI-Capstone-2026/Part 3 Manny/baseline_agent.py",
+        baseline_agent_py=r"baseline_agent.py",
     )
 
     BaselineAgent = load_baseline_agent_class(cfg.baseline_agent_py)
