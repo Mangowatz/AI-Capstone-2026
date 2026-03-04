@@ -1,15 +1,15 @@
 """
 Build behavior-cloning datasets (TWAP/VWAP) from a LOBSTER day using:
-- Horizon: first 2 hours
-- Decision interval: every 5 minutes
-- Order: 600 shares
+- Horizon: first 6 hours
+- Decision interval: every 30 seconds
+- Order: 14400 shares
 - Batch size: 100 shares
 
 It loads your professor's BaselineAgent from an absolute path via importlib.
 
 Outputs:
-- bc_twap_2h_5m.csv
-- bc_vwap_2h_5m.csv
+- bc_twap_6h_30s.csv
+- bc_vwap_6h_30s.csv
 """
 
 import os
