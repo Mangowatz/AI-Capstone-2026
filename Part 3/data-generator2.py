@@ -141,6 +141,9 @@ def build_dataset(
         use_limit_orders=use_limit_orders,
         aggression_factor=aggression_factor,
         verbose=verbose_baseline,
+        # Pass the known total horizon volume so VWAP uses the exact fraction
+        # market_volume / total_market_volume instead of noisy rate estimates.
+        total_market_volume=final_vol if strategy == "volume" else 0,
     )
     agent.reset()
 
@@ -233,7 +236,7 @@ def build_dataset(
 def main():
     cfg = RunConfig(
         lobster_day_dir=r"../Datasets/LOBSTER_SampleFile_GOOG_2012-06-21_1",
-        baseline_agent_py=r"/mnt/c/Users/manny/OneDrive - Yeshiva University/CS/capstone/AI-Capstone-2026/Part 3 Manny/baseline_agent.py",
+        baseline_agent_py=r"baseline_agent.py",
     )
 
     BaselineAgent = load_baseline_agent_class(cfg.baseline_agent_py)

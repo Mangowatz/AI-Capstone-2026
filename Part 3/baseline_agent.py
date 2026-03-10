@@ -31,7 +31,8 @@ class BaselineAgent:
         total_steps: int = 100,
         use_limit_orders: bool = False,
         aggression_factor: float = 1.0,
-        verbose: bool = False
+        verbose: bool = False,
+        total_market_volume: int = 0,
     ):
         assert strategy in ("time", "volume"), f"Unknown strategy: {strategy}"
         self.strategy = strategy
@@ -41,6 +42,9 @@ class BaselineAgent:
         self.use_limit_orders = use_limit_orders
         self.aggression_factor = aggression_factor
         self.verbose = verbose
+        # Total market volume over the horizon (known from historical data).
+        # When > 0, VWAP uses exact volume fraction instead of an estimate.
+        self.total_market_volume = total_market_volume
 
         self.num_batches = (total_qty + batch_size - 1) // batch_size
         self.execution_interval = total_steps / self.num_batches if self.num_batches > 0 else float('inf')
@@ -51,22 +55,32 @@ class BaselineAgent:
         self.step_volumes = []
 
     def _get_volume_progress(self, time_remaining_pct: float, market_volume: int = 0) -> float:
+        """Return fraction of market volume elapsed, used to pace VWAP execution.
+
+        If total_market_volume is known (historical simulation), we use the exact
+        fraction: market_volume / total_market_volume. Otherwise we fall back to
+        a heuristic that estimates the total from the recent per-step volume rate.
+        """
+        time_elapsed_pct = 1.0 - time_remaining_pct
+
+        if market_volume <= 0:
+            return time_elapsed_pct
+
+        # --- Exact path (preferred): total horizon volume is known upfront ---
+        if self.total_market_volume > 0:
+            return min(market_volume / self.total_market_volume, 1.0)
+
+        # --- Fallback: estimate total volume from recent per-step rate ---
         step_volume = market_volume - self.prev_market_volume
         self.prev_market_volume = market_volume
         self.step_volumes.append(step_volume)
 
-        time_elapsed_pct = 1 - time_remaining_pct
         steps_elapsed = len(self.step_volumes)
-
-        if steps_elapsed < 2 or market_volume <= 0:
+        if steps_elapsed < 2:
             return time_elapsed_pct
 
-        # Use recent volume rate to estimate remaining volume.
-        # Overall average gives tautological progress = time_elapsed;
-        # recent average breaks this when volume is non-uniform.
         lookback = min(10, steps_elapsed)
         recent_avg = sum(self.step_volumes[-lookback:]) / lookback
-
         steps_remaining = self.total_steps - steps_elapsed
         estimated_remaining = recent_avg * steps_remaining
         estimated_total = market_volume + estimated_remaining
@@ -122,3 +136,5 @@ class BaselineAgent:
         self.batches_executed = 0
         self.prev_market_volume = 0
         self.step_volumes = []
+        # Note: total_market_volume is intentionally NOT reset — it is a
+        # property of the horizon, not of a single execution run.
