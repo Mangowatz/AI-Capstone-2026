@@ -1,0 +1,48 @@
+# Experiment Log — Part 4: RNN Behavior Cloning (AAPL LOBSTER L5)
+
+## Column Definitions
+
+| Column | Description |
+|--------|-------------|
+| `run_id` | Experiment ID |
+| `name` | Short experiment name |
+| `date` | Date (YYYY-MM-DD) |
+| `strategy` | `vwap` or `twap` |
+| `arch` | Model architecture |
+| `hidden_dim` | GRU/MLP hidden size |
+| `fc_dim` | Embedding dimension |
+| `seq_len` | RNN sequence length |
+| `lr` | Learning rate |
+| `epochs` | Training epochs |
+| `batch_size` | Batch size |
+| `buy_wt` | BUY_WEIGHT_SCALE |
+| `dropout` | Dropout rate |
+| `n_params` | Parameter count |
+| `train_days` | # training days |
+| `test_days` | # test days |
+| `test_acc` | Final test accuracy |
+| `test_prec` | Test BUY precision |
+| `test_rec` | Test BUY recall |
+| `test_f1` | Test BUY F1 |
+| `best_f1` | Best test F1 (any epoch) |
+| `best_ep` | Epoch of best F1 |
+| `time_s` | Training time (seconds) |
+| `notes` | Observations |
+
+---
+
+## Experiment Runs
+
+| run_id | name | date | strategy | arch | hidden_dim | fc_dim | seq_len | lr | epochs | batch_size | buy_wt | dropout | n_params | train_days | test_days | test_acc | test_prec | test_rec | test_f1 | best_f1 | best_ep | time_s | notes |
+|--------|------|------|----------|------|------------|--------|---------|-----|--------|------------|--------|---------|----------|------------|-----------|----------|-----------|----------|---------|---------|---------|--------|-------|
+| 1 | gru default | 2026-03-12 | volume | gru | 128 | 128 | 64 | 0.0003 | 5 | 32 | 0.5 | 0.1 | 120,322 | 1 | 0 | 0.9236 | 0.8479 | 0.7210 | 0.7793 | 0.7793 | 5 | 34 |  |
+| 1 | baseline GRU | 2026-03-12 | volume | gru | 64 | 64 | 64 | 0.0003 | 100 | 32 | 0.5 | 0.1 | 31,490 | 9 | 2 | 0.7463 | 0.2734 | 0.2185 | 0.2429 | 0.2661 | 10 | 127 |  |
+| 2 | GRU hidden=128 | 2026-03-12 | volume | gru | 128 | 128 | 64 | 0.0003 | 100 | 32 | 0.5 | 0.1 | 120,322 | 9 | 2 | 0.7689 | 0.3190 | 0.2118 | 0.2546 | 0.3192 | 1 | 143 |  |
+| 3 | GRU 2-layer | 2026-03-12 | volume | gru_2layer | 128 | 128 | 64 | 0.0003 | 100 | 32 | 0.5 | 0.1 | 219,266 | 9 | 2 | 0.7548 | 0.2962 | 0.2299 | 0.2589 | 0.3073 | 1 | 187 |  |
+| 4 | GRU seq=32 | 2026-03-12 | volume | gru | 128 | 128 | 32 | 0.0003 | 100 | 32 | 0.5 | 0.1 | 120,322 | 9 | 2 | 0.7593 | 0.3241 | 0.2362 | 0.2732 | 0.3079 | 1 | 103 |  |
+| 5 | GRU seq=128 | 2026-03-12 | volume | gru | 128 | 128 | 128 | 0.0003 | 100 | 32 | 0.5 | 0.1 | 120,322 | 9 | 2 | 0.7606 | 0.2879 | 0.2249 | 0.2526 | 0.2751 | 1 | 186 |  |
+| 6 | GRU lr=1e-3 | 2026-03-12 | volume | gru | 128 | 128 | 64 | 0.001 | 100 | 32 | 0.5 | 0.1 | 120,322 | 9 | 2 | 0.7473 | 0.2733 | 0.2147 | 0.2405 | 0.3299 | 1 | 112 |  |
+| 7 | GRU lr=1e-4 | 2026-03-12 | volume | gru | 128 | 128 | 64 | 0.0001 | 100 | 32 | 0.5 | 0.1 | 120,322 | 9 | 2 | 0.7547 | 0.2886 | 0.2161 | 0.2472 | 0.3063 | 10 | 114 |  |
+| 8 | GRU hidden=256 | 2026-03-12 | volume | gru | 256 | 128 | 64 | 0.0003 | 100 | 32 | 0.5 | 0.1 | 333,698 | 9 | 2 | 0.7772 | 0.2902 | 0.1354 | 0.1846 | 0.3717 | 1 | 160 |  |
+| 9 | GRU buy_wt=1.0 | 2026-03-12 | volume | gru | 128 | 128 | 64 | 0.0003 | 100 | 32 | 1.0 | 0.1 | 120,322 | 9 | 2 | 0.7585 | 0.2997 | 0.2216 | 0.2548 | 0.4013 | 1 | 114 |  |
+| 10 | MLP baseline | 2026-03-12 | volume | mlp | 128 | 128 | 64 | 0.0003 | 100 | 32 | 0.5 | 0.1 | 38,402 | 9 | 2 | 0.8068 | 0.4697 | 0.2869 | 0.3562 | 0.3562 | 100 | 67 |  |
