@@ -37,7 +37,7 @@ def main():
         dict_of_agents_configs=agent_configs,
         world_config=World_EnvironmentConfig(
             seed=config["SEED"],
-            timePeriod=str(config["TimePeriod"]),
+            timePeriod=str(config["EvalTimePeriod"]),
             **{k: v for k, v in config["world_config"].items() if hasattr(World_EnvironmentConfig(), k) and k not in ["seed", "timePeriod"]}
         )
     )
@@ -113,7 +113,7 @@ def main():
     print("Running evaluation loop and comparing with expert VWAP Baseline...")
     global_done = jnp.zeros(NUM_EVAL_ENVS, dtype=bool)
     step = 0
-    max_steps = 100
+    max_steps = 5000  # Safety net for 30-min horizon
     
     # Track statistics
     total_predictions = 0
@@ -132,9 +132,9 @@ def main():
     # Initialize BaselineAgent (expert)
     expert = BaselineAgent(
         strategy="volume",
-        total_qty=600,
+        total_qty=1200,
         batch_size=10,
-        total_steps=64,
+        total_steps=400,  # ~380-450 steps average in 30 mins
         use_limit_orders=False,
         verbose=False,
         # We don't have total market volume ahead of time here unless we pre-calculate it, 
@@ -174,8 +174,8 @@ def main():
             expert.current_step = step
             expert.batches_executed = int(exec_agents_state.quant_executed[env_idx] // 10)
             
-            # In the RL environment, each episode has 64 steps
-            time_remaining_pct = 1.0 - (step / 64.0)
+            # In the 30-min RL environment, each episode averages ~400 steps
+            time_remaining_pct = max(0.0, 1.0 - (step / 400.0))
             market_volume = 0 # Fallback estimate in BaselineAgent
             
             # Ask the expert

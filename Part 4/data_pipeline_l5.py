@@ -60,9 +60,9 @@ TEST_DAYS = [
 class PipelineCfg:
     """Pipeline configuration."""
     strategy: str = "volume"          # "volume" (VWAP) or "time" (TWAP)
-    horizon_secs: int = 6 * 60 * 60   # 6 hours
-    step_secs: int = 30               # 30-second decision interval
-    total_qty: int = 14_400
+    horizon_secs: int = 30 * 60       # 30 minutes
+    step_secs: int = 10               # 10-second decision interval
+    total_qty: int = 1_200
     batch_size: int = 100
     direction: str = "buy"
     seq_len: int = 64                 # RNN sequence length

@@ -34,6 +34,15 @@
 
 ## Experiment Runs
 
+> [!WARNING]
+> **Horizon Shift for Cross-Framework Alignment**
+> On 2026-03-25, the execution horizon was successfully aligned between the Part 4 Behavior Cloning suite and the JaxMARL-HFT RL suite to enable perfect cross-framework evaluation. All models training after Run #10 are parameterized to a unified **30-minute execution window** targeting **1,200 shares** (which perfectly preserves the execution density of the legacy 6-hour/14,400 share benchmark).
+> 
+> **Observation Space & Timing Discrepancies**
+> While horizons are aligned, be aware the two frameworks still differ in their market observation perspectives:
+> - **Clock Time vs Event Time**: Part 4 (RNN) evaluates decisions exactly every 10 wall-clock seconds. JaxMARL (RL) evaluates exactly every 100 LOBSTER messages (event time).
+> - **Features**: Part 4 uses 33 hand-engineered, custom Z-score normalized features. JaxMARL uses its own internal `"vwap_engineered"` state space.
+
 | run_id | name | date | dataset | strategy | arch | hidden_dim | fc_dim | seq_len | lr | epochs | batch_size | buy_wt | dropout | n_params | train_days | test_days | test_acc | test_prec | test_rec | test_f1 | best_f1 | best_ep | time_s | notes |
 |--------|------|------|---------|----------|------|------------|--------|---------|-----|--------|------------|--------|---------|----------|------------|-----------|----------|-----------|----------|---------|---------|---------|--------|-------|
 | 1 | gru default | 2026-03-12 | AAPL LOBSTER Single Day | volume | gru | 128 | 128 | 64 | 0.0003 | 5 | 32 | 0.5 | 0.1 | 120,322 | 1 | 0 | 0.9236 | 0.8479 | 0.7210 | 0.7793 | 0.7793 | 5 | 34 |  using different DS|

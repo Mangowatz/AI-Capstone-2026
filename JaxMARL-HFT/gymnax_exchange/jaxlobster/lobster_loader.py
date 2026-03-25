@@ -109,15 +109,14 @@ class LoadLOBSTER():
 
         self.stocks = stock
         self.time_periods = time_period
-        # Create list of datapaths for all combinations of stocks and time periods
-        self.datapaths = []
+        # Create list of datapath info for all combinations of stocks and time periods
+        self.datapath_info = []
         for stock in self.stocks:
             for period in self.time_periods:
-                datapath_combo = datapath + f"/rawLOBSTER/{stock}/{period}/"
-                self.datapaths.append(datapath_combo)
+                self.datapath_info.append((datapath, stock, period))
         
         # Keep the first datapath for backward compatibility
-        self.datapath = self.datapaths[0] if self.datapaths else datapath + f"/rawLOBSTER/{self.stocks[0]}/{self.time_periods[0]}/"
+        self.datapath = datapath + f"/rawLOBSTER/{self.stocks[0]}/{self.time_periods[0]}/"
         self.window_type=type_
         self.window_length=window_length
         self.window_resolution=window_resolution
@@ -129,14 +128,22 @@ class LoadLOBSTER():
         self.alphatrade_path=atpath
 
 
-        print(f"{self.__class__.__name__} __init__: The datapaths considered are",self.datapaths)
+        print(f"{self.__class__.__name__} __init__: The datapaths considered are", self.datapath_info)
         # Collect all message and book files from all datapaths
         self.message_files = []
         self.book_files = []
         
-        for datapath in self.datapaths:
-            message_files_for_path = sorted([f for f in glob(datapath + '*message*.csv') if os.path.getsize(f) > 0])
-            book_files_for_path = sorted([f for f in glob(datapath + '*orderbook*.csv') if os.path.getsize(f) > 0])
+        for dp_root, stock, period in self.datapath_info:
+            if os.path.exists(os.path.join(dp_root, "Book_5")):
+                msg_pattern = os.path.join(dp_root, "Flow_5", f"{stock}_{period}_*message*.csv")
+                book_pattern = os.path.join(dp_root, "Book_5", f"{stock}_{period}_*orderbook*.csv")
+            else:
+                legacy_dp = dp_root + f"/rawLOBSTER/{stock}/{period}/"
+                msg_pattern = legacy_dp + '*message*.csv'
+                book_pattern = legacy_dp + '*orderbook*.csv'
+            
+            message_files_for_path = sorted([f for f in glob(msg_pattern) if os.path.getsize(f) > 0])
+            book_files_for_path = sorted([f for f in glob(book_pattern) if os.path.getsize(f) > 0])
             
             self.message_files.extend(message_files_for_path)
             self.book_files.extend(book_files_for_path)
@@ -578,15 +585,14 @@ class LoadLOBSTER_resample():
 
         self.stocks = stock
         self.time_periods = time_period
-        # Create list of datapaths for all combinations of stocks and time periods
-        self.datapaths = []
+        # Create list of datapath info for all combinations of stocks and time periods
+        self.datapath_info = []
         for stock in self.stocks:
             for period in self.time_periods:
-                datapath_combo = datapath + f"/rawLOBSTER/{stock}/{period}/"
-                self.datapaths.append(datapath_combo)
+                self.datapath_info.append((datapath, stock, period))
         
         # Keep the first datapath for backward compatibility
-        self.datapath = self.datapaths[0] if self.datapaths else datapath + f"/rawLOBSTER/{self.stocks[0]}/{self.time_periods[0]}/"
+        self.datapath = datapath + f"/rawLOBSTER/{self.stocks[0]}/{self.time_periods[0]}/"
         self.window_type=type_
         self.window_length=window_length
         self.window_resolution=window_resolution
@@ -598,14 +604,22 @@ class LoadLOBSTER_resample():
         self.alphatrade_path=atpath
 
 
-        print(f"{self.__class__.__name__} __init__: The datapaths considered are",self.datapaths)
+        print(f"{self.__class__.__name__} __init__: The datapaths considered are", self.datapath_info)
         # Collect all message and book files from all datapaths
         self.message_files = []
         self.book_files = []
         
-        for datapath in self.datapaths:
-            message_files_for_path = sorted([f for f in glob(datapath + '*message*.csv') if os.path.getsize(f) > 0])
-            book_files_for_path = sorted([f for f in glob(datapath + '*orderbook*.csv') if os.path.getsize(f) > 0])
+        for dp_root, stock, period in self.datapath_info:
+            if os.path.exists(os.path.join(dp_root, "Book_5")):
+                msg_pattern = os.path.join(dp_root, "Flow_5", f"{stock}_{period}_*message*.csv")
+                book_pattern = os.path.join(dp_root, "Book_5", f"{stock}_{period}_*orderbook*.csv")
+            else:
+                legacy_dp = dp_root + f"/rawLOBSTER/{stock}/{period}/"
+                msg_pattern = legacy_dp + '*message*.csv'
+                book_pattern = legacy_dp + '*orderbook*.csv'
+            
+            message_files_for_path = sorted([f for f in glob(msg_pattern) if os.path.getsize(f) > 0])
+            book_files_for_path = sorted([f for f in glob(book_pattern) if os.path.getsize(f) > 0])
             
             self.message_files.extend(message_files_for_path)
             self.book_files.extend(book_files_for_path)
