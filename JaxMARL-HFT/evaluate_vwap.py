@@ -33,7 +33,7 @@ def main():
         dict_of_agents_configs=agent_configs,
         world_config=World_EnvironmentConfig(
             seed=config["SEED"],
-            timePeriod=str(config["TimePeriod"]),
+            timePeriod=str(config["EvalTimePeriod"]),
             **{k: v for k, v in config["world_config"].items() if hasattr(World_EnvironmentConfig(), k) and k not in ["seed", "timePeriod"]}
         )
     )
@@ -115,7 +115,7 @@ def main():
     global_done = jnp.zeros(NUM_EVAL_ENVS, dtype=bool)
     step = 0
     # Run to completion of all envs or max steps
-    max_steps = 600 # safety net
+    max_steps = 5000 # safety net for 30-min episodes
     
     while step < max_steps:
         env_state, obsv, last_done, h_states, rng, global_done, info = eval_step(env_state, obsv, last_done, h_states, rng)
