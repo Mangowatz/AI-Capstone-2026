@@ -36,6 +36,12 @@ import jax.numpy as jnp
 from flax import nnx
 import optax
 
+try:
+    import wandb
+    HAS_WANDB = True
+except ImportError:
+    HAS_WANDB = False
+
 # Local imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data_pipeline_l5 import PipelineCfg, build_dataset
@@ -73,6 +79,10 @@ class TrainCfg:
     log_every: int = 10
     num_classes: int = 2
     max_days: int | None = None  # None = all days
+
+    # Wandb
+    use_wandb: bool = False
+    wandb_project: str = "capstone-rnn-bc"
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -145,6 +155,7 @@ def train_and_eval(
     y_train: np.ndarray,
     X_test: np.ndarray,
     y_test: np.ndarray,
+    run_name: str = "",
 ) -> Dict[str, Any]:
     """
     Train the model and evaluate on test set.
@@ -190,6 +201,34 @@ def train_and_eval(
     print(f"  Parameters: {n_params:,}")
 
     np_rng = np.random.default_rng(cfg.seed)
+
+    # --- W&B init ---
+    wb_run = None
+    if cfg.use_wandb and HAS_WANDB:
+        wb_run = wandb.init(
+            project=cfg.wandb_project,
+            name=run_name or f"{cfg.arch}_h{cfg.hidden_dim}",
+            config={
+                "arch": cfg.arch,
+                "hidden_dim": cfg.hidden_dim,
+                "fc_dim": cfg.fc_dim,
+                "dropout_rate": cfg.dropout_rate,
+                "strategy": cfg.strategy,
+                "seq_len": cfg.seq_len,
+                "stride": cfg.stride,
+                "epochs": cfg.epochs,
+                "batch_size": cfg.batch_size,
+                "lr": cfg.lr,
+                "max_grad_norm": cfg.max_grad_norm,
+                "buy_weight_scale": cfg.buy_weight_scale,
+                "seed": cfg.seed,
+                "n_params": n_params,
+                "train_sequences": len(X_train),
+                "test_sequences": len(X_test),
+                "class_weight_hold": float(weights[0]),
+                "class_weight_buy": float(weights[1]),
+            },
+        )
 
     # Training history
     history = {
@@ -297,6 +336,19 @@ def train_and_eval(
             history["test_recall"].append(test_metrics["recall"])
             history["test_f1"].append(test_metrics["f1"])
 
+            # --- W&B per-epoch logging ---
+            if wb_run is not None:
+                wb_run.log({
+                    "epoch": epoch,
+                    "train/loss": train_loss,
+                    "train/acc": train_metrics["acc"],
+                    "test/loss": test_loss,
+                    "test/acc": test_metrics["acc"],
+                    "test/precision": test_metrics["precision"],
+                    "test/recall": test_metrics["recall"],
+                    "test/f1": test_metrics["f1"],
+                })
+
             if test_metrics["f1"] > best_f1:
                 best_f1 = test_metrics["f1"]
                 best_epoch = epoch
@@ -306,7 +358,7 @@ def train_and_eval(
     print(f"\n  Training complete in {elapsed:.1f}s")
     print(f"  Best test F1: {best_f1:.4f} (epoch {best_epoch})")
 
-    return {
+    result = {
         "best_f1": best_f1,
         "best_epoch": best_epoch,
         "final_test_acc": history["test_acc"][-1] if history["test_acc"] else 0.0,
@@ -318,6 +370,15 @@ def train_and_eval(
         "history": history,
         "cfg": cfg,
     }
+
+    # --- W&B final summary ---
+    if wb_run is not None:
+        wb_run.summary["best_f1"] = best_f1
+        wb_run.summary["best_epoch"] = best_epoch
+        wb_run.summary["elapsed_s"] = elapsed
+        wb_run.finish()
+
+    return result
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -463,7 +524,8 @@ def run_single_experiment(
 
     # Train
     result = train_and_eval(cfg, data["X_train"], data["y_train"],
-                            data["X_test"], data["y_test"])
+                            data["X_test"], data["y_test"],
+                            run_name=name)
 
     # Log
     append_experiment_log(
@@ -493,6 +555,8 @@ def main():
     parser.add_argument("--days", type=int, default=None, help="Max days to load")
     parser.add_argument("--sweep", action="store_true", help="Run full hyperparameter sweep")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--wandb", action="store_true", help="Enable Weights & Biases logging")
+    parser.add_argument("--wandb-project", default="capstone-rnn-bc", help="W&B project name")
     args = parser.parse_args()
 
     print("=" * 60)
@@ -510,6 +574,8 @@ def main():
                 strategy=args.strategy,
                 seed=args.seed,
                 max_days=args.days,
+                use_wandb=args.wandb,
+                wandb_project=args.wandb_project,
                 **overrides,
             )
             r = run_single_experiment(run_id, name, cfg)
@@ -542,6 +608,8 @@ def main():
             dropout_rate=args.dropout,
             seed=args.seed,
             max_days=args.days,
+            use_wandb=args.wandb,
+            wandb_project=args.wandb_project,
         )
         run_single_experiment(1, f"{args.arch} default", cfg)
 

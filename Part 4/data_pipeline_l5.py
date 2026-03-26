@@ -46,7 +46,7 @@ for lvl in range(1, 6):
 MSG_COLS = ["Time", "Type", "OrderID", "Size", "Price", "Direction"]
 
 PROJ_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(PROJ_ROOT, "Datasets", "AAPL_LOBSTER_L5", "data")
+DATA_DIR = os.path.join(PROJ_ROOT, "Datasets", "data")
 BASELINE_AGENT_PY = os.path.join(PROJ_ROOT, "Part 3", "baseline_agent.py")
 
 # Days to use for testing (held out of training).  Everything else → train.
@@ -413,6 +413,7 @@ def build_dataset(
     train_seqs_X, train_seqs_y = [], []
     test_seqs_X, test_seqs_y = [], []
     actual_train_days, actual_test_days = [], []
+    col_names = []
 
     for date_str in all_dates:
         if verbose:
