@@ -13,6 +13,7 @@ import yaml
 import optax
 import orbax.checkpoint as oxcp
 import sys
+import glob
 
 from gymnax_exchange.jaxob.config_io import load_config_from_file
 from gymnax_exchange.jaxrl.MARL.ippo_rnn_JAXMARL import create_agent_configs, ActorCriticRNN, ScannedRNN
@@ -50,10 +51,15 @@ def main():
         network = ActorCriticRNN(env.action_spaces[i].n, config=config)
         networks.append(network)
         
-    print("Restoring checkpoint...")
-    ckpt_dir = "/home/mango/capstone/AI-Capstone-2026/JaxMARL-HFT/checkpoints/MARLCheckpoints/v4_Exec_FixedQuantsComplex_Ablations/dummy-eo93knnq"
+    ckpt_base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "checkpoints/MARLCheckpoints/v4_Exec_FixedQuantsComplex_Ablations")
+    run_dirs = sorted(glob.glob(os.path.join(ckpt_base, "*")), key=os.path.getmtime, reverse=True)
+    if not run_dirs:
+        raise FileNotFoundError(f"No run directories found under {ckpt_base}")
+    ckpt_dir = os.path.join(ckpt_base, "balmy-water-8")
+    latest_step = "251"
+    print(f"Using checkpoint: {ckpt_dir}, step {latest_step}")
     checkpointer = oxcp.PyTreeCheckpointer()
-    ckpt = checkpointer.restore(os.path.join(ckpt_dir, "38", "default"))
+    ckpt = checkpointer.restore(os.path.join(ckpt_dir, latest_step, "default"))
     
     agent_params_list = []
     for i in range(len(env.instance_list)):

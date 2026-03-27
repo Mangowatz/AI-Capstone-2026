@@ -1372,8 +1372,16 @@ def main(config):
         jax.local_devices()  # This can help trigger cleanup of device buffers
         run.finish()
     # If no sweep parameters or wandb disabled, run a single training directly
-    if is_single_run:
+    if True:
         print("Running single training (no WandB sweep).")
+        if config.get("WANDB_MODE", "disabled") != "disabled":
+            config_for_wandb = dict(config)
+            config_for_wandb.pop("SWEEP_PARAMETERS", None)
+            wandb.init(
+                project=config["PROJECT"],
+                entity=config.get("ENTITY", None),
+                config=config_for_wandb,
+            )
         sweep_fun()
     else:
         sweep_id = wandb.sweep(sweep=sweep_config, project=config["PROJECT"],entity=config["ENTITY"])

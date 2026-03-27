@@ -47,11 +47,16 @@ def main():
         network = ActorCriticRNN(env.action_spaces[i].n, config=config)
         networks.append(network)
         
-    # 3. Load checkpoint
-    print("Restoring checkpoint without strict PyTree matching...")
-    ckpt_dir = "/home/mango/capstone/AI-Capstone-2026/JaxMARL-HFT/checkpoints/MARLCheckpoints/v4_Exec_FixedQuantsComplex_Ablations/dummy-eo93knnq"
+    import glob
+    ckpt_base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "checkpoints/MARLCheckpoints/v4_Exec_FixedQuantsComplex_Ablations")
+    run_dirs = sorted(glob.glob(os.path.join(ckpt_base, "*")), key=os.path.getmtime, reverse=True)
+    if not run_dirs:
+        raise FileNotFoundError(f"No run directories found under {ckpt_base}")
+    latest_step = "251"
+    ckpt_run_dir = os.path.join(ckpt_base, "balmy-water-8")
+    print(f"Using checkpoint: {ckpt_run_dir}, step {latest_step}")
     checkpointer = oxcp.PyTreeCheckpointer()
-    ckpt = checkpointer.restore(os.path.join(ckpt_dir, "38", "default"))
+    ckpt = checkpointer.restore(os.path.join(ckpt_run_dir, latest_step, "default"))
     
     # Extract raw parameters from the loaded dict
     agent_params_list = []
