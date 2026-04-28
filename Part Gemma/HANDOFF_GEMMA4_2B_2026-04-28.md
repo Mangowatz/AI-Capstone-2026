@@ -28,6 +28,21 @@ An existing run was found at `runs/gemma4-4b-c4-20260412/`:
 - TensorBoard logs present (88 MB events file)
 - Ran on April 12–13, 2026, completed in ~16.3 hours
 
+Why so much storage? Rich kept **all 100 checkpoints** (no
+`max_num_checkpoints_to_keep` set). Each checkpoint is ~43 GB because it
+stores more than just the 1B model weights:
+
+| Component                              | Size    |
+|----------------------------------------|---------|
+| Model params (1.05B × 4 bytes f32)     | ~4.2 GB |
+| Adam optimizer `mu` (same shape)       | ~4.2 GB |
+| Adam optimizer `nu` (same shape)       | ~4.2 GB |
+| OCDBT/Orbax metadata + shard overhead  | ~30 GB  |
+| **Per checkpoint total**               | **~43 GB** |
+
+100 checkpoints × 43 GB ≈ 4.3 TB. Our 2B run avoids this by keeping only the
+last 4 checkpoints (`max_num_checkpoints_to_keep=4`), peaking at ~92 GB.
+
 ### Rich's model vs the original gemma4-4b.yml
 
 Rich's model is **not** the same as our `gemma4-4b.yml`. Key differences:
