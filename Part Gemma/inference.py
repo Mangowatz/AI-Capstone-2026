@@ -58,8 +58,16 @@ os.environ.setdefault(
     os.path.join(_WORKSPACE, "maxtext-main"),
 )
 
-# Suppress noisy TF/JAX logging
+# Suppress noisy TF/JAX/MaxText logging
+import logging
+import absl.logging
+
+logging.getLogger().setLevel(logging.ERROR)
+absl.logging.set_verbosity(absl.logging.ERROR)
+
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["JAX_CPP_MIN_LOG_LEVEL"] = "3"
+
 try:
     import tensorflow as tf
     tf.config.set_visible_devices([], "GPU")
@@ -136,6 +144,7 @@ def build_config_argv(model_name: str, preset: dict) -> list[str]:
         "tokenizer_type=huggingface",
         f"tokenizer_path={preset['tokenizer_path']}",
         "gcs_metrics=false",
+        "log_config=false",
     ]
 
 
@@ -410,7 +419,7 @@ def main():
     parser.add_argument(
         "--temperature",
         type=float,
-        default=0.0,
+        default=0.8,
         help="Sampling temperature. 0.0 = greedy decoding.",
     )
     parser.add_argument(
@@ -487,20 +496,16 @@ def main():
         print(output)
         return output
 
-    # First generation
-    run_generation(args.prompt)
-
-    prompt1 = "A funny joke about YU computer science is "
-    run_generation(prompt1)
-
-    prompt2 = "A funny joke about Yeshiva University is "
-    run_generation(prompt2)
-
-    prompt3 = "Why is AI a religious issue? Because "
-    run_generation(prompt3)
-
-    prompt4 = "1+1= "
-    run_generation(prompt4)
+    prompts = [
+        "The capital of France is",
+        "Once upon a time in a land far away",
+        "The theory of relativity states that",
+        "Artificial intelligence will",
+        "The best way to learn a new language is",
+        "In the year 2050",
+    ]
+    for p in prompts:
+        run_generation(p)
 
     # Interactive mode
     # if args.interactive:
