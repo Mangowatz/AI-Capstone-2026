@@ -301,7 +301,10 @@ def generate(
         The full output string (prompt + generated text).
     """
     # Encode the prompt
-    input_ids = tokenizer.encode(prompt, add_special_tokens=False)
+    input_ids = tokenizer.encode(prompt, add_special_tokens=True)
+    if input_ids[0] != tokenizer.bos_token_id:
+        input_ids = [tokenizer.bos_token_id] + input_ids
+        
     print(
         f"\n  Prompt tokens ({len(input_ids)}): "
         f"{input_ids[:20]}{'...' if len(input_ids) > 20 else ''}"
@@ -496,36 +499,40 @@ def main():
         print(output)
         return output
 
-    prompts = [
-        "The capital of France is",
-        "Once upon a time in a land far away",
-        "The theory of relativity states that",
-        "Artificial intelligence will",
-        "The best way to learn a new language is",
-        "In the year 2050",
-    ]
-    for p in prompts:
-        run_generation(p)
-
-    # Interactive mode
-    # if args.interactive:
-    #     print(f"\n{'=' * 60}")
-    #     print("  INTERACTIVE MODE")
-    #     print("  Type a prompt and press Enter.  'quit' to exit.")
-    #     print(f"{'=' * 60}")
-    #     while True:
-    #         try:
-    #             user_input = input("\n>>> ")
-    #         except (EOFError, KeyboardInterrupt):
-    #             print("\nBye!")
-    #             break
-    #         cmd = user_input.strip().lower()
-    #         if cmd in ("quit", "exit", "q"):
-    #             print("Bye!")
-    #             break
-    #         if not user_input.strip():
-    #             continue
-    #         run_generation(user_input)
+    if args.interactive:
+        print(f"\n{'=' * 60}")
+        print("  INTERACTIVE MODE")
+        print("  Type a prompt and press Enter.  'quit' to exit.")
+        print(f"{'=' * 60}")
+        while True:
+            try:
+                user_input = input("\n>>> ")
+            except (EOFError, KeyboardInterrupt):
+                print("\nBye!")
+                break
+            cmd = user_input.strip().lower()
+            if cmd in ("quit", "exit", "q"):
+                print("Bye!")
+                break
+            if not user_input.strip():
+                continue
+            run_generation(user_input)
+    elif args.prompt.lower() == "all":
+        prompts = [
+            "The capital of France is",
+            "Once upon a time in a land far away",
+            "The theory of relativity states that",
+            "Artificial intelligence will",
+            "The best way to learn a new language is",
+            "In the year 2050",
+            "The meaning of life is",
+            "A funny joke about YU computer science is",
+            "Why is AI a religious issue? Because"
+        ]
+        for p in prompts:
+            run_generation(p)
+    else:
+        run_generation(args.prompt)
 
 
 if __name__ == "__main__":
