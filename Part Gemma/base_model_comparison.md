@@ -12,15 +12,15 @@ Because these are base models, their outputs are raw text continuations. They la
 | **`Why is AI a religious issue? Because `** | `2ținutținutținutținut...` (repeats to 64 tokens) | `2014 is the` <br> `[EOS at step 7]` |
 | **`1+1= `** | ` énon énon énon...` (repeats to 64 tokens) | `[64 blank space characters]` |
 
-### The Effect of Tokenizers and Sampling (Friend's Run vs. Our Run)
+### The Effect of Tokenizers and Sampling (Jacob Neuer & Eitan Traurig's Run vs. Our Run)
 
-We tested the **Gemma4-4B** model with a new set of prompts and compared our outputs against a known good run from a friend. 
+We tested the **Gemma4-4B** model with a new set of prompts and compared our outputs against a known good run from another team, comprised of [Jacob Neuer](https://www.linkedin.com/in/jacob-neuer/) and [Eitan Traurig](https://www.linkedin.com/in/eitan-traurig-3332b2261/). 
 
 **What we did differently:**
-1. **Tokenizer Mismatch:** We used the `google/gemma-4-26b-a4b-it` tokenizer, while the friend correctly used the `google/gemma-2-2b` tokenizer which the model was actually trained on. Using the wrong tokenizer completely scrambles the text before it even reaches the model, causing the severe degradation we saw.
-2. **Decoding Strategy:** We used strict greedy decoding (`temperature=0.0`), which almost guarantees repetitive loops for base models. The friend used sampling (`temperature=0.8`), which introduces variety and breaks the loops.
+1. **Tokenizer Mismatch:** We used the `google/gemma-4-26b-a4b-it` tokenizer, while the other team correctly used the `google/gemma-2-2b` tokenizer which the model was actually trained on. Using the wrong tokenizer completely scrambles the text before it even reaches the model, causing the severe degradation we saw.
+2. **Decoding Strategy:** We used strict greedy decoding (`temperature=0.0`), which almost guarantees repetitive loops for base models. They used sampling (`temperature=0.8`), which introduces variety and breaks the loops.
 
-| Prompt | Our Model <br> (Native Gemma-4 Tokenizer + Greedy) | Our Model <br> (Native Gemma-4 Tokenizer + Temp 0.8) | Our Model <br> (Wrong Gemma-2 Tokenizer + Temp 0.8) | Friend's Model <br> (Gemma-2 Tokenizer + Temp 0.8) |
+| Prompt | Our Model <br> (Native Gemma-4 Tokenizer + Greedy) | Our Model <br> (Native Gemma-4 Tokenizer + Temp 0.8) | Our Model <br> (Wrong Gemma-2 Tokenizer + Temp 0.8) | Jacob & Eitan's Model <br> (Gemma-2 Tokenizer + Temp 0.8) |
 | :--- | :--- | :--- | :--- | :--- |
 | **`The capital of France is`** | `[EOS at step 1]` | `[EOS at step 1]` | `[EOS / Empty]` | `the capital of the Italian state of France. It is the capital...` |
 | **`Once upon a time in a land far away`** | ` away away away...` (repeats) | ` away away away...` (repeats) | `essential ^ previewsattended...` (garbage) | `, the world was a place of great beauty and beauty...` (repeats) |
