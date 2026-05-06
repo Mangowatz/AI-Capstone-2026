@@ -41,7 +41,7 @@ max_target_length: 2048
 # Checkpointing
 enable_checkpointing: True
 checkpoint_period: 1000
-max_num_checkpoints_to_keep: 10
+max_num_checkpoints_to_keep: 3
 
 # Memory optimization
 remat_policy: "full"

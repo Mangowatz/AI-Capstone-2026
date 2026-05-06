@@ -6,7 +6,8 @@ Date: 2026-05-06
 
 We have fully prepared the SFT (Supervised Fine-Tuning) pipeline for the Gemma 4 4B model.
 A **2-step dry run succeeded** — config loads, dataset streams, checkpoint restores, model compiles.
-The full 10,000-step run is ready to launch.
+The full 10,000-step run was **launched at 21:04 UTC on 2026-05-06** (PID 3289474, under `sudo`).
+Actual training speed: **~0.938 s/step** → ETA **~2.5 hours** (~23:40 UTC).
 
 ## What Was Done Today
 
@@ -46,8 +47,7 @@ HuggingFace dataset: **`TeamClaude/sft-100k-mixture`** (column: `messages`)
 **Run from Zacha's environment** to avoid permission issues with the TPU:
 
 ```bash
-cd /home/manny/AI-Capstone-2026/AI-Capstone-2026/maxtext-main && \
-nohup \
+sudo nohup bash -c 'cd /home/manny/AI-Capstone-2026/AI-Capstone-2026/maxtext-main && \
   PYTHONPATH=/home/manny/AI-Capstone-2026/AI-Capstone-2026/maxtext-main/src \
   /home/Zacha/capstone/AI-Capstone-2026/.venv/bin/python3 \
   -m maxtext.trainers.pre_train.train \
@@ -57,10 +57,12 @@ nohup \
   hf_access_token=REDACTED_HF_TOKEN \
   load_parameters_path=gs://ml-capstone-2026-maxtext-richj-20260412/runs/gemma4-4b-pretrain/gemma4_4b_c4_hf_pretrain_2026-04-29-16-49/checkpoints/179999/items/ \
   override_model_config=true \
-  log_config=false \
+  log_config=false' \
   > /home/Zacha/capstone/AI-Capstone-2026/training_gemma4_sft.log 2>&1 &
 echo "SFT PID: $!"
 ```
+
+> **Important**: Must use `sudo nohup bash -c '...'` — `nohup` cannot handle inline `VAR=val command` syntax directly. The `sudo` is needed for JAX gRPC port binding on this TPU VM.
 
 > **Important**: The `override_model_config=true` flag is needed because `model_name=gemma4-4b` is set in both the SFT config and the model YAML. Without it, pyconfig raises a conflict error.
 
@@ -92,7 +94,7 @@ tensorboard --logdir=gs://ml-capstone-2026-maxtext-richj-20260412/runs/gemma4-4b
 | Packing | Enabled |
 | SFT masking | Completion-only |
 | Checkpoint period | Every 1,000 steps |
-| Max checkpoints | 10 |
+| Max checkpoints | 3 (reduced from 10 to save ~400 GB GCS storage) |
 | Remat policy | Full |
 | FSDP parallelism | Auto (-1) |
 | Tensor parallelism | 1 |
@@ -105,16 +107,17 @@ tensorboard --logdir=gs://ml-capstone-2026-maxtext-richj-20260412/runs/gemma4-4b
 | TFLOPs/step | 66.20 |
 | Checkpoint load | ~10 seconds |
 
-### Estimated training time
+### Actual training time (measured)
 
-At pretrain speed (~0.48 s/step on 512 seq len), with 2048 seq len expect ~1.5–2.0 s/step.
-10,000 steps × ~1.75 s ≈ **~5 hours**.
+Actual speed: **~0.938 s/step** at 2048 seq len (much faster than estimated).
+10,000 steps × ~0.938 s ≈ **~2.5 hours** (started ~21:04 UTC, ETA ~23:40 UTC).
 
 ### Checkpoint schedule (at 1,000-step intervals)
 
 Steps: 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000
 
-Each checkpoint is ~57 GB (params + optimizer state). Peak storage: ~570 GB.
+Each checkpoint is ~57 GB (params + optimizer state). With `max_num_checkpoints_to_keep: 3`,
+only the 3 most recent are retained. Peak storage: ~171 GB.
 
 ---
 
@@ -178,3 +181,13 @@ The template:
 **"Chat template generation prompt mismatch"**: This means the `chat_template` override in the SFT config isn't being applied. Verify the YAML file has the `chat_template:` field.
 
 **Shape mismatch on restore**: If you see `Requested shape: (2048,) not compatible with stored shape: (2688,)`, it means the model config (`gemma4-4b.yml`) isn't being loaded — `base_emb_dim` is defaulting to 2048 instead of 2688. Fix: ensure `override_model_config=true` is passed.
+
+**Segfault on JAX distributed init / "Failed to add port to server: [::]:8482"**: The JAX gRPC coordinator port 8482 is still held by a previous process (zombie socket). Fix:
+```bash
+sudo kill -9 <old_pid>          # kill the zombie
+sudo fuser -k -9 8482/tcp       # force-free the port
+# If ss still shows a listener with no PID, you must run the new
+# training process under sudo so it can rebind the orphaned socket.
+```
+
+**`nohup` + env vars**: `nohup PYTHONPATH=... python3 ...` does NOT work — `nohup` tries to execute `PYTHONPATH=...` as a binary. Wrap in `nohup bash -c '...'` instead.
