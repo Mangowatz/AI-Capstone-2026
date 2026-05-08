@@ -157,4 +157,5 @@ python3 -m maxtext.trainers.pre_train.train \
   gcs_metrics="${GCS_METRICS}" \
   save_config_to_gcs="${SAVE_CONFIG_TO_GCS}" \
   "${EVAL_ARGS[@]}" \
-  "${HF_ARGS[@]}"
+  "${HF_ARGS[@]}" \
+  ${EXTRA_ARGS:-}
