@@ -68,6 +68,12 @@ tensorboard --logdir=gs://ml-capstone-2026-maxtext-richj-20260412/runs/gemma4-4b
 Due to `gradient_accumulation_steps=16`, step time has increased from ~0.48s to ~7.5s.
 60,000 steps × ~7.5 s ≈ **~5.2 days**.
 
+### Why Gradient Accumulation is Necessary (Intuition)
+
+While step time increases by ~15x, this is required to fix the 4B model's hallucinations and repetitive loops:
+1. **Effective Batch Size (Solving Noisy Gradients)**: Without gradient accumulation, the global batch size was 4 (1 per device × 4 devices), which is too small for LLM pretraining and leads to erratic, unstable learning. Accumulating gradients over 16 steps increases the **effective global batch size to 64**, resulting in smoother and more accurate weight updates.
+2. **Data Volume**: A single step now does 16 times more work. Instead of ingesting ~122 Million tokens over 60,000 steps (with batch size 4), the model now ingests **~1.96 Billion tokens** in the same number of steps. We are trading time to feed the model 16x more knowledge per step.
+
 ---
 
 ## Files Created / Modified
