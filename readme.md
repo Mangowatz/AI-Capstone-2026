@@ -24,6 +24,13 @@ This repository contains our capstone project exploring **AI-powered algorithmic
 | Gemma 4 pretraining (Part Gemma) | 2B and 5B models trained on C4 |
 | SFT fine-tuning (Part Gemma) | Conversational formatting learned from 100K examples |
 
+### 📄 Project Write-Ups
+
+For a detailed explanation of everything that was done, see the two comprehensive write-ups in the repo root:
+
+- **[capstone_writeup_parts_1234.md](capstone_writeup_parts_1234.md)** — Full write-up of the algorithmic execution track: LLM API experiments, Gemini-as-agent trading simulation, DNN and RNN behavior cloning, and IPPO reinforcement learning.
+- **[capstone_writeup_part_gemma.md](capstone_writeup_part_gemma.md)** — Full write-up of the LLM pretraining track: TPU infrastructure, Gemma 4 architecture design, C4 pretraining, inference debugging, SFT fine-tuning, and model evaluation.
+
 ---
 
 ## Repository Structure
