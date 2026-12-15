@@ -3,9 +3,8 @@ import google.generativeai as genai
 # import google.genai as genai
 
 # Configure the API key
-# Best practice: set GOOGLE_API_KEY in your environment variables.
-# Alternatively, replace os.environ.get("GOOGLE_API_KEY") with "YOUR_ACTUAL_API_KEY"
-api_key = "REDACTED_GEMINI_API_KEY" #bad practice but wtvr
+# Set GOOGLE_API_KEY (or GEMINI_API_KEY) in your environment variables.
+api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
 
 if not api_key:
     print("Error: API Key not found.")

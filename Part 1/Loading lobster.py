@@ -4,7 +4,9 @@ import google.generativeai as genai
 
 # Configure the Gemini API
 # NOTE: In a production environment, use environment variables for keys.
-api_key = "REDACTED_GEMINI_API_KEY"
+api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+if not api_key:
+    raise RuntimeError("Missing API key: set GOOGLE_API_KEY or GEMINI_API_KEY in your environment.")
 genai.configure(api_key=api_key)
 
 # Define the relative path to the dataset

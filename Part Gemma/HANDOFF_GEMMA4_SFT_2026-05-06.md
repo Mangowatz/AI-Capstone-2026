@@ -54,7 +54,7 @@ sudo nohup bash -c 'cd /home/manny/AI-Capstone-2026/AI-Capstone-2026/maxtext-mai
   src/maxtext/configs/post_train/gemma4_4b_sft.yml \
   run_name=gemma4_4b_sft_2026-05-06 \
   base_output_directory=gs://ml-capstone-2026-maxtext-richj-20260412/runs/gemma4-4b-sft \
-  hf_access_token=REDACTED_HF_TOKEN \
+  hf_access_token=<YOUR_HF_TOKEN> \
   load_parameters_path=gs://ml-capstone-2026-maxtext-richj-20260412/runs/gemma4-4b-pretrain/gemma4_4b_c4_hf_pretrain_2026-04-29-16-49/checkpoints/179999/items/ \
   override_model_config=true \
   log_config=false' \

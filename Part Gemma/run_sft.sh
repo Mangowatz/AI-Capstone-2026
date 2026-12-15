@@ -10,7 +10,8 @@ RUN_NAME="gemma4_4b_sft_$(date +%Y-%m-%d-%H-%M)"
 MAXTEXT_ROOT="/home/manny/AI-Capstone-2026/AI-Capstone-2026/maxtext-main"
 
 export PYTHONPATH="${MAXTEXT_ROOT}/src"
-export HF_TOKEN="REDACTED_HF_TOKEN"
+: "${HF_TOKEN:?HF_TOKEN environment variable is required}"
+export HF_TOKEN
 
 echo "============================================================"
 echo "  Gemma4-4B SFT Post-Training"

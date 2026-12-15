@@ -27,7 +27,7 @@ from pathlib import Path
 
 # ─── Configuration ──────────────────────────────────────────────────────────
 SEED = 42
-HF_TOKEN = os.environ.get("HF_TOKEN", "REDACTED_HF_TOKEN")
+HF_TOKEN = os.environ.get("HF_TOKEN")
 
 OUTPUT_DIR = Path("/home/manny/AI-Capstone-2026/AI-Capstone-2026/Datasets/sft_100k_mixture")
 

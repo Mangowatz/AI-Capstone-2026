@@ -9,7 +9,9 @@ import google.genai as genai
 scale_price = 10000.0  # LOBSTER prices are multiplied by 10000
 
 # Configure Gemini API
-API_KEY = "REDACTED_GEMINI_API_KEY"
+API_KEY = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+if not API_KEY:
+    raise RuntimeError("Missing API key: set GEMINI_API_KEY or GOOGLE_API_KEY in your environment.")
 client = genai.Client(api_key=API_KEY)
 MODEL_ID = 'gemini-2.5-flash'
 
